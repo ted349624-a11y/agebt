@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>X Görevleri</title>
+<title>X Tasks</title>
 <style>
   * { box-sizing: border-box; }
   body {
@@ -44,27 +44,27 @@
            onerror="this.remove()">
     </div>
     <div>
-      <div class="name">Görevler</div>
+      <div class="name">Tasks</div>
       <div class="handle">@useagentai</div>
     </div>
   </div>
 
-  <label for="u">X kullanıcı adın</label>
-  <div class="input"><span>@</span><input id="u" placeholder="kullaniciadi" autocomplete="off" spellcheck="false"></div>
+  <label for="u">Your X username</label>
+  <div class="input"><span>@</span><input id="u" placeholder="username" autocomplete="off" spellcheck="false"></div>
 
   <ul id="tasks" class="locked">
-    <li><div><div class="t">Takip et</div><div class="s">@useagentai</div></div><a class="btn" data-k="follow" target="_blank" rel="noopener">Takip et</a></li>
-    <li><div><div class="t">Beğen</div><div class="s">Gönderiyi beğen</div></div><a class="btn" data-k="like" target="_blank" rel="noopener">Beğen</a></li>
-    <li><div><div class="t">Retweet</div><div class="s">Gönderiyi paylaş</div></div><a class="btn" data-k="rt" target="_blank" rel="noopener">RT</a></li>
-    <li><div><div class="t">Yorum yap</div><div class="s">Yorumu sen yaz</div></div><a class="btn" data-k="reply" target="_blank" rel="noopener">Yorum</a></li>
+    <li><div><div class="t">Follow</div><div class="s">@useagentai</div></div><a class="btn" data-k="follow" target="_blank" rel="noopener">Follow</a></li>
+    <li><div><div class="t">Like</div><div class="s">Like the post</div></div><a class="btn" data-k="like" target="_blank" rel="noopener">Like</a></li>
+    <li><div><div class="t">Retweet</div><div class="s">Repost the post</div></div><a class="btn" data-k="rt" target="_blank" rel="noopener">RT</a></li>
+    <li><div><div class="t">Comment</div><div class="s">Write your own reply</div></div><a class="btn" data-k="reply" target="_blank" rel="noopener">Reply</a></li>
   </ul>
 
-  <div class="foot" id="foot">Başlamak için kullanıcı adını yaz.</div>
+  <div class="foot" id="foot">Enter your username to start.</div>
 </div>
 
 <script>
-  // Beğen / RT / Yorum için gönderi ID'si. Boş kalırsa butonlar profile gider.
-  // Örnek: x.com/useagentai/status/1234567890  ->  "1234567890"
+  // Post ID for Like / RT / Reply. If empty, buttons open the profile.
+  // Example: x.com/useagentai/status/1234567890  ->  "1234567890"
   const TWEET_ID = "";
   const ACCOUNT = "useagentai";
 
@@ -92,12 +92,12 @@
     btns.forEach(b => {
       b.href = links[b.dataset.k];
       b.classList.toggle("done", !!done[b.dataset.k]);
-      if (done[b.dataset.k]) b.textContent = "Tamam";
+      if (done[b.dataset.k]) b.textContent = "Done";
     });
     const n = btns.filter(b => done[b.dataset.k]).length;
-    foot.textContent = !ok ? "Başlamak için kullanıcı adını yaz."
-      : n === btns.length ? "Tüm görevler tamam, @" + name + "!"
-      : n + " / " + btns.length + " görev tamamlandı";
+    foot.textContent = !ok ? "Enter your username to start."
+      : n === btns.length ? "All tasks done, @" + name + "!"
+      : n + " / " + btns.length + " tasks done";
   }
 
   btns.forEach(b => b.addEventListener("click", () => { done[b.dataset.k] = true; save(); setTimeout(render, 300); }));
