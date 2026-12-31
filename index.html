@@ -23,8 +23,15 @@
   .input:focus-within { border-color: #1d9bf0; }
   .input span { color: #71767b; }
   .input input { flex: 1; background: none; border: 0; outline: 0; color: #e7e9ea; font-size: 16px; padding: 12px 4px; }
-  ul { list-style: none; padding: 0; margin: 20px 0 0; }
-  li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 0; border-top: 1px solid #2f3336; }
+  ul { list-style: none; padding: 0; margin: 20px 0 0; position: relative; height: 96px; }
+  ul.empty { height: 0; }
+  li {
+    position: absolute; top: 0; left: 0; right: 0;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    padding: 16px; background: #000; border: 1px solid #2f3336; border-radius: 12px;
+    transition: transform .35s ease, opacity .35s ease;
+  }
+  li:not(.top) a.btn { pointer-events: none; }
   li .t { font-size: 15px; }
   li .s { font-size: 13px; color: #71767b; }
   a.btn {
@@ -89,11 +96,25 @@
     const name = u.value.trim().replace(/^@/, "");
     const ok = /^[A-Za-z0-9_]{1,15}$/.test(name);
     list.classList.toggle("locked", !ok);
+    // Stack: first unfinished task on top, next ones peek behind, finished ones slide away
+    let i = 0;
     btns.forEach(b => {
       b.href = links[b.dataset.k];
-      b.classList.toggle("done", !!done[b.dataset.k]);
-      if (done[b.dataset.k]) b.textContent = "Done";
+      const li = b.closest("li");
+      li.classList.remove("top");
+      if (done[b.dataset.k]) {
+        li.style.transform = "translateX(110%)"; li.style.opacity = 0; li.style.zIndex = 0;
+        li.style.pointerEvents = "none";
+        return;
+      }
+      li.style.pointerEvents = "";
+      li.style.zIndex = 10 - i;
+      li.style.transform = "translateY(" + (i * 12) + "px) scale(" + (1 - i * 0.05) + ")";
+      li.style.opacity = i > 2 ? 0 : 1 - i * 0.35;
+      if (i === 0) li.classList.add("top");
+      i++;
     });
+    list.classList.toggle("empty", i === 0);
     const n = btns.filter(b => done[b.dataset.k]).length;
     foot.textContent = !ok ? "Enter your username to start."
       : n === btns.length ? "All tasks done, @" + name + "!"
