@@ -26,32 +26,41 @@
     padding: 16px; background: #000; border: 1px solid #2f3336; border-radius: 12px;
     transition: transform .35s ease, opacity .35s ease;
   }
-  li:not(.top) a.btn { pointer-events: none; }
+  li:not(.top) .btn { pointer-events: none; }
   li:not(.top) > * { visibility: hidden; }
   li .t { font-size: 15px; }
   li .s { font-size: 13px; color: #71767b; }
-  a.btn {
-    flex: none; text-decoration: none; font-weight: 700; font-size: 14px;
+  .row { display: flex; gap: 8px; }
+  .row .input { flex: 1; }
+  .acts { display: flex; gap: 8px; flex: none; }
+  .btn {
+    flex: none; cursor: pointer; font-family: inherit; line-height: 1.2; text-decoration: none; font-weight: 700; font-size: 14px;
     background: #16181c; color: #e7e9ea; border: 1px solid #536471; border-radius: 999px; padding: 8px 16px;
   }
-  a.btn.done { background: none; color: #00ba7c; border: 1px solid #00ba7c; }
-  .locked a.btn { pointer-events: none; opacity: .4; }
+  .btn.go { background: #1d9bf0; border-color: #1d9bf0; color: #e7e9ea; }
+  .btn:disabled { opacity: .4; cursor: default; }
+  #tasks, #foot { display: none; }
+  .started #tasks, .started #foot { display: block; }
+  .started #enterU { display: none; }
   .foot { margin-top: 16px; font-size: 14px; color: #71767b; text-align: center; }
 </style>
 </head>
 <body>
-<div class="card">
+<div class="card" id="card">
   <label for="u">Your X username</label>
-  <div class="input"><span>@</span><input id="u" placeholder="username" autocomplete="off" spellcheck="false"></div>
+  <div class="row">
+    <div class="input"><span>@</span><input id="u" placeholder="username" autocomplete="off" spellcheck="false" enterkeyhint="go"></div>
+    <button class="btn go" id="enterU" disabled>Enter</button>
+  </div>
 
-  <ul id="tasks" class="locked">
-    <li><div><div class="t">Follow</div><div class="s">@useagentai</div></div><a class="btn" data-k="follow" target="_blank" rel="noopener">Follow</a></li>
-    <li><div><div class="t">Like</div><div class="s">Like the post</div></div><a class="btn" data-k="like" target="_blank" rel="noopener">Like</a></li>
-    <li><div><div class="t">Retweet</div><div class="s">Repost the post</div></div><a class="btn" data-k="rt" target="_blank" rel="noopener">RT</a></li>
-    <li><div><div class="t">Comment</div><div class="s">Write your own reply</div></div><a class="btn" data-k="reply" target="_blank" rel="noopener">Reply</a></li>
+  <ul id="tasks">
+    <li data-k="follow"><div><div class="t">Follow</div><div class="s">@useagentai</div></div><div class="acts"><a class="btn" target="_blank" rel="noopener">Follow</a><button class="btn go" disabled>Enter</button></div></li>
+    <li data-k="like"><div><div class="t">Like</div><div class="s">Like the post</div></div><div class="acts"><a class="btn" target="_blank" rel="noopener">Like</a><button class="btn go" disabled>Enter</button></div></li>
+    <li data-k="rt"><div><div class="t">Retweet</div><div class="s">Repost the post</div></div><div class="acts"><a class="btn" target="_blank" rel="noopener">RT</a><button class="btn go" disabled>Enter</button></div></li>
+    <li data-k="reply"><div><div class="t">Comment</div><div class="s">Write your own reply</div></div><div class="acts"><a class="btn" target="_blank" rel="noopener">Reply</a><button class="btn go" disabled>Enter</button></div></li>
   </ul>
 
-  <div class="foot" id="foot">Enter your username to start.</div>
+  <div class="foot" id="foot"></div>
 </div>
 
 <script>
@@ -68,26 +77,36 @@
     reply:  TWEET_ID ? "https://x.com/intent/post?in_reply_to=" + TWEET_ID : profile
   };
 
+  const card = document.getElementById("card");
   const u = document.getElementById("u");
+  const enterU = document.getElementById("enterU");
   const list = document.getElementById("tasks");
   const foot = document.getElementById("foot");
-  const btns = [...document.querySelectorAll("a.btn")];
-  let done = {};
+  const items = [...list.querySelectorAll("li")];
+  let done = {}, user = "";
 
-  function load() { try { done = JSON.parse(localStorage.getItem("xg") || "{}"); } catch (e) { done = {}; } }
-  function save() { try { localStorage.setItem("xg", JSON.stringify(done)); } catch (e) {} }
+  function get(k, d) { try { return localStorage.getItem(k) || d; } catch (e) { return d; } }
+  function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+
+  const clean = () => u.value.trim().replace(/^@/, "");
+  const valid = n => /^[A-Za-z0-9_]{1,15}$/.test(n);
+
+  function start() {
+    if (!valid(clean())) return;
+    user = clean(); set("xu", user);
+    u.value = user; u.disabled = true;
+    card.classList.add("started");
+    render();
+  }
 
   function render() {
-    const name = u.value.trim().replace(/^@/, "");
-    const ok = /^[A-Za-z0-9_]{1,15}$/.test(name);
-    list.classList.toggle("locked", !ok);
     // Stack: first unfinished task on top, next ones peek behind, finished ones slide away
     let i = 0;
-    btns.forEach(b => {
-      b.href = links[b.dataset.k];
-      const li = b.closest("li");
+    items.forEach(li => {
+      const k = li.dataset.k;
+      li.querySelector("a").href = links[k];
       li.classList.remove("top");
-      if (done[b.dataset.k]) {
+      if (done[k]) {
         li.style.transform = "translateX(110%)"; li.style.opacity = 0; li.style.zIndex = 0;
         li.style.pointerEvents = "none";
         return;
@@ -99,19 +118,28 @@
       if (i === 0) li.classList.add("top");
       i++;
     });
-    list.classList.toggle("empty", i === 0);
-    const n = btns.filter(b => done[b.dataset.k]).length;
-    foot.textContent = !ok ? "Enter your username to start."
-      : n === btns.length ? "All tasks done, @" + name + "!"
-      : n + " / " + btns.length + " tasks done";
+    list.style.height = i === 0 ? "0" : "";
+    const n = items.length - i;
+    foot.textContent = n === items.length ? "All tasks done, @" + user + "!"
+      : n + " / " + items.length + " tasks done";
   }
 
-  btns.forEach(b => b.addEventListener("click", () => { done[b.dataset.k] = true; save(); setTimeout(render, 300); }));
-  u.addEventListener("input", () => { try { localStorage.setItem("xu", u.value); } catch (e) {} render(); });
+  u.addEventListener("input", () => { enterU.disabled = !valid(clean()); });
+  u.addEventListener("keydown", e => { if (e.key === "Enter") start(); });
+  enterU.addEventListener("click", start);
 
-  load();
-  try { u.value = localStorage.getItem("xu") || ""; } catch (e) {}
-  render();
+  items.forEach(li => {
+    const go = li.querySelector("button");
+    // Enter unlocks after the task link is opened, then confirms the task
+    li.querySelector("a").addEventListener("click", () => { go.disabled = false; });
+    go.addEventListener("click", () => {
+      done[li.dataset.k] = true; set("xg", JSON.stringify(done)); render();
+    });
+  });
+
+  try { done = JSON.parse(get("xg", "{}")); } catch (e) { done = {}; }
+  const saved = get("xu", "");
+  if (valid(saved)) { u.value = saved; start(); }
 </script>
 </body>
 </html>
