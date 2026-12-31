@@ -42,6 +42,10 @@
   #tasks, #foot { display: none; }
   .started #tasks, .started #foot { display: block; }
   .started #enterU { display: none; }
+  #code { display: none; margin-top: 8px; text-align: center; border: 1px solid #2f3336; border-radius: 12px; padding: 20px 16px; }
+  #code.show { display: block; }
+  #code .num { font-size: 32px; font-weight: 700; letter-spacing: 3px; font-variant-numeric: tabular-nums; user-select: all; }
+  #code .note { margin-top: 8px; font-size: 14px; color: #71767b; }
   .foot { margin-top: 16px; font-size: 14px; color: #71767b; text-align: center; }
 </style>
 </head>
@@ -59,6 +63,8 @@
     <li data-k="rt"><div><div class="t">Retweet</div><div class="s">Repost the post</div></div><div class="acts"><a class="btn" target="_blank" rel="noopener">RT</a><button class="btn go" disabled>Done</button></div></li>
     <li data-k="reply"><div><div class="t">Comment</div><div class="s">Write your own reply</div></div><div class="acts"><a class="btn" target="_blank" rel="noopener">Reply</a><button class="btn go" disabled>Done</button></div></li>
   </ul>
+
+  <div id="code"><div class="num" id="num"></div><div class="note">Save this number. Keep it somewhere safe.</div></div>
 
   <div class="foot" id="foot"></div>
 </div>
@@ -120,8 +126,20 @@
     });
     list.style.height = i === 0 ? "0" : "";
     const n = items.length - i;
-    foot.textContent = n === items.length ? "All tasks done, @" + user + "!"
+    const all = n === items.length;
+    foot.textContent = all ? "All tasks done, @" + user + "!"
       : n + " / " + items.length + " tasks done";
+    if (all) {
+      // Random 9-digit number, kept the same on later visits
+      let code = get("xc", "");
+      if (!/^\d{9}$/.test(code)) {
+        const r = new Uint32Array(1); crypto.getRandomValues(r);
+        code = String(100000000 + (r[0] % 900000000));
+        set("xc", code);
+      }
+      document.getElementById("num").textContent = code;
+    }
+    document.getElementById("code").classList.toggle("show", all);
   }
 
   u.addEventListener("input", () => { enterU.disabled = !valid(clean()); });
