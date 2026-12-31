@@ -14,8 +14,8 @@
   }
   .card { width: 100%; max-width: 420px; border: 1px solid #2f3336; border-radius: 16px; padding: 24px; }
   .head { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
-  .avatar { width: 48px; height: 48px; border-radius: 50%; background: #cfd9de; overflow: hidden; flex: none; }
-  .avatar img { width: 100%; height: 100%; display: block; }
+  .avatar { width: 48px; height: 48px; border-radius: 50%; background: #333639; overflow: hidden; flex: none; }
+  .avatar svg { display: block; }
   .name { font-weight: 700; }
   .handle { color: #71767b; font-size: 14px; }
   label { display: block; font-size: 14px; color: #71767b; margin-bottom: 6px; }
@@ -32,11 +32,12 @@
     transition: transform .35s ease, opacity .35s ease;
   }
   li:not(.top) a.btn { pointer-events: none; }
+  li:not(.top) > * { visibility: hidden; }
   li .t { font-size: 15px; }
   li .s { font-size: 13px; color: #71767b; }
   a.btn {
     flex: none; text-decoration: none; font-weight: 700; font-size: 14px;
-    background: #eff3f4; color: #0f1419; border-radius: 999px; padding: 8px 16px;
+    background: #16181c; color: #e7e9ea; border: 1px solid #536471; border-radius: 999px; padding: 8px 16px;
   }
   a.btn.done { background: none; color: #00ba7c; border: 1px solid #00ba7c; }
   .locked a.btn { pointer-events: none; opacity: .4; }
@@ -47,8 +48,10 @@
 <div class="card">
   <div class="head">
     <div class="avatar">
-      <img src="https://abs.twimg.com/sticky/default_profile_images/default_profile_400x400.png" alt=""
-           onerror="this.remove()">
+      <svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true">
+        <circle cx="24" cy="19" r="8" fill="#71767b"/>
+        <path d="M8 44c1.5-9 8-14 16-14s14.5 5 16 14z" fill="#71767b"/>
+      </svg>
     </div>
     <div>
       <div class="name">Tasks</div>
