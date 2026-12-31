@@ -50,14 +50,14 @@
   <label for="u">Your X username</label>
   <div class="row">
     <div class="input"><span>@</span><input id="u" placeholder="username" autocomplete="off" spellcheck="false" enterkeyhint="go"></div>
-    <button class="btn go" id="enterU" disabled>Enter</button>
+    <button class="btn go" id="enterU" disabled>Start</button>
   </div>
 
   <ul id="tasks">
-    <li data-k="follow"><div><div class="t">Follow</div><div class="s">@useagentai</div></div><div class="acts"><a class="btn" target="_blank" rel="noopener">Follow</a><button class="btn go" disabled>Enter</button></div></li>
-    <li data-k="like"><div><div class="t">Like</div><div class="s">Like the post</div></div><div class="acts"><a class="btn" target="_blank" rel="noopener">Like</a><button class="btn go" disabled>Enter</button></div></li>
-    <li data-k="rt"><div><div class="t">Retweet</div><div class="s">Repost the post</div></div><div class="acts"><a class="btn" target="_blank" rel="noopener">RT</a><button class="btn go" disabled>Enter</button></div></li>
-    <li data-k="reply"><div><div class="t">Comment</div><div class="s">Write your own reply</div></div><div class="acts"><a class="btn" target="_blank" rel="noopener">Reply</a><button class="btn go" disabled>Enter</button></div></li>
+    <li data-k="follow"><div><div class="t">Follow</div><div class="s">@useagentai</div></div><div class="acts"><a class="btn" target="_blank" rel="noopener">Follow</a><button class="btn go" disabled>Done</button></div></li>
+    <li data-k="like"><div><div class="t">Like</div><div class="s">Like the post</div></div><div class="acts"><a class="btn" target="_blank" rel="noopener">Like</a><button class="btn go" disabled>Done</button></div></li>
+    <li data-k="rt"><div><div class="t">Retweet</div><div class="s">Repost the post</div></div><div class="acts"><a class="btn" target="_blank" rel="noopener">RT</a><button class="btn go" disabled>Done</button></div></li>
+    <li data-k="reply"><div><div class="t">Comment</div><div class="s">Write your own reply</div></div><div class="acts"><a class="btn" target="_blank" rel="noopener">Reply</a><button class="btn go" disabled>Done</button></div></li>
   </ul>
 
   <div class="foot" id="foot"></div>
@@ -130,7 +130,7 @@
 
   items.forEach(li => {
     const go = li.querySelector("button");
-    // Enter unlocks after the task link is opened, then confirms the task
+    // Done unlocks after the task link is opened, then confirms the task
     li.querySelector("a").addEventListener("click", () => { go.disabled = false; });
     go.addEventListener("click", () => {
       done[li.dataset.k] = true; set("xg", JSON.stringify(done)); render();
