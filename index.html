@@ -13,11 +13,6 @@
     padding: 24px;
   }
   .card { width: 100%; max-width: 420px; border: 1px solid #2f3336; border-radius: 16px; padding: 24px; }
-  .head { display: flex; align-items: center; gap: 12px; margin-bottom: 20px; }
-  .avatar { width: 48px; height: 48px; border-radius: 50%; background: #333639; overflow: hidden; flex: none; }
-  .avatar svg { display: block; }
-  .name { font-weight: 700; }
-  .handle { color: #71767b; font-size: 14px; }
   label { display: block; font-size: 14px; color: #71767b; margin-bottom: 6px; }
   .input { display: flex; align-items: center; border: 1px solid #2f3336; border-radius: 8px; padding: 0 12px; }
   .input:focus-within { border-color: #1d9bf0; }
@@ -46,19 +41,6 @@
 </head>
 <body>
 <div class="card">
-  <div class="head">
-    <div class="avatar">
-      <svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true">
-        <circle cx="24" cy="19" r="8" fill="#71767b"/>
-        <path d="M8 44c1.5-9 8-14 16-14s14.5 5 16 14z" fill="#71767b"/>
-      </svg>
-    </div>
-    <div>
-      <div class="name">Tasks</div>
-      <div class="handle">@useagentai</div>
-    </div>
-  </div>
-
   <label for="u">Your X username</label>
   <div class="input"><span>@</span><input id="u" placeholder="username" autocomplete="off" spellcheck="false"></div>
 
