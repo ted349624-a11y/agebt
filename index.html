@@ -155,6 +155,13 @@
     });
   });
 
+  // Reset version: change this number to reset everyone's progress, username and code
+  const RESET = "2";
+  if (get("xv", "") !== RESET) {
+    try { ["xu", "xg", "xc"].forEach(k => localStorage.removeItem(k)); } catch (e) {}
+    set("xv", RESET);
+  }
+
   try { done = JSON.parse(get("xg", "{}")); } catch (e) { done = {}; }
   const saved = get("xu", "");
   if (valid(saved)) { u.value = saved; start(); }
